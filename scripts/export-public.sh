@@ -69,7 +69,7 @@ fi
 # Fresh history: one commit, local only.
 git init -q -b main
 git add -A
-git -c user.name="${EXPORT_GIT_NAME:-fleetly}" -c user.email="${EXPORT_GIT_EMAIL:-noreply@users.noreply.github.com}" \
+git -c user.name="${EXPORT_GIT_NAME:-Dani}" -c user.email="${EXPORT_GIT_EMAIL:-cr0hn@cr0hn.com}" \
   commit -q -m "Initial commit"
 
 echo "Export: $OUT ($(git ls-files | wc -l | tr -d ' ') files, 1 commit, not pushed)"

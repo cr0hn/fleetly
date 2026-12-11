@@ -1,0 +1,22 @@
+# Release image built from the published Linux binaries (no compiling under emulation).
+# Context: a directory with amd64/fleetly and arm64/fleetly; scripts/release.sh prepares it.
+FROM debian:bookworm-slim
+ARG TARGETARCH
+LABEL org.opencontainers.image.source="https://github.com/cr0hn/fleetly" \
+      org.opencontainers.image.licenses="MIT OR Apache-2.0" \
+      org.opencontainers.image.description="fleetly: wake and coordinate AI coding agent sessions"
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl \
+    && rm -rf /var/lib/apt/lists/* \
+    && useradd --system --uid 10001 --home-dir /data --shell /usr/sbin/nologin fleetly \
+    && mkdir /data && chown fleetly /data && chmod 700 /data
+COPY ${TARGETARCH}/fleetly /usr/local/bin/fleetly
+USER fleetly
+# Listening on all interfaces is only for the container network; publish the port deliberately.
+ENV FLEETLY_SERVER_DATA_DIR=/data \
+    FLEETLY_SERVER_BIND=0.0.0.0:7878
+VOLUME /data
+EXPOSE 7878
+HEALTHCHECK --interval=30s --timeout=3s --start-period=5s \
+    CMD curl -fsS http://127.0.0.1:7878/healthz || exit 1
+ENTRYPOINT ["fleetly"]
+CMD ["serve"]

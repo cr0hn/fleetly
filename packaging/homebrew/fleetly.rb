@@ -1,7 +1,7 @@
 # Template for the tap cr0hn/homebrew-tap. scripts/release.sh fills the @...@ placeholders
 # and writes the result to dist/fleetly.rb; copy that file to Formula/fleetly.rb in the tap.
 class Fleetly < Formula
-  desc "Mailbox and delivery gateway for coordinated coding agents"
+  desc "Coding agents send each other tasks that wake the chosen session"
   homepage "https://github.com/cr0hn/fleetly"
   license any_of: ["MIT", "Apache-2.0"]
 

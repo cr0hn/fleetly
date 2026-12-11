@@ -67,7 +67,19 @@ grep -n '@SHA_' "$FORMULA" && echo "WARNING: formula still has placeholders (mis
 
 PUB="gh release create v$VERSION $ASSETS --repo cr0hn/fleetly --title v$VERSION --generate-notes"
 IMAGE=ghcr.io/cr0hn/fleetly
-DOCKER=(docker buildx build --platform linux/amd64,linux/arm64 -t "$IMAGE:$VERSION" -t "$IMAGE:latest" --push .)
+CTX="$DIST/docker"
+# The image reuses the release binaries; compiling rustc under qemu segfaults.
+docker_ctx() {
+  rm -rf "$CTX"
+  for A in amd64:x86_64 arm64:aarch64; do
+    mkdir -p "$CTX/${A%%:*}"
+    tar -xzf "$DIST/fleetly-$VERSION-${A#*:}-unknown-linux-gnu.tar.gz" -C "$CTX/${A%%:*}" --strip-components=1 \
+      "fleetly-$VERSION-${A#*:}-unknown-linux-gnu/fleetly"
+  done
+}
+# A docker-container builder is needed for multi-platform; created on demand and removed after.
+DOCKER=(docker buildx build --builder fleetly-release --platform linux/amd64,linux/arm64
+  -f packaging/docker/Dockerfile.release -t "$IMAGE:$VERSION" -t "$IMAGE:latest" --push "$CTX")
 
 # Logged in to ghcr.io? Look in the docker config, through the credential helper if one is set.
 ghcr_logged_in() {
@@ -97,7 +109,11 @@ if [ "$PUBLISH" = 1 ]; then
     || { echo "ABORT: docker with buildx is needed for the $IMAGE image" >&2; exit 1; }
   ghcr_logged_in || { echo "ABORT: not logged in to ghcr.io (docker login ghcr.io -u <user> with a token that has write:packages)" >&2; exit 1; }
   echo "==> $PUB"; $PUB
-  echo "==> ${DOCKER[*]}"; "${DOCKER[@]}"
+  docker_ctx
+  docker buildx inspect fleetly-release >/dev/null 2>&1 || docker buildx create --name fleetly-release --driver docker-container >/dev/null
+  rc=0; echo "==> ${DOCKER[*]}"; "${DOCKER[@]}" || rc=$?
+  docker buildx rm fleetly-release >/dev/null 2>&1 || true
+  exit $rc
 else
   cat <<MSG
 

@@ -1,0 +1,64 @@
+SIGTERM exit 0 in 0.01s; wal after = 0
+restart ready True
+readyz 200 status cli: Sessions: 147
+  a0	claude	m0	unknown	idle	mode=accept	[reply_by_turn,steer_active,wake_idle]
+  a0	claude	m0	unknown	idle	mode=accept	[reply_by_turn,steer_active,wake_idle]
+  a0	claude	m0	unknown	idle	mode=accept	[reply_by_turn,steer_active,wake_idle]
+  a0	claude	m0	unknown	idle	mode=accept	[reply_by_turn,steer_active,wake_idle]
+  a0	claude	m0	unknown	idle	mode=accept	[reply_by_turn,steer_active,wake_idle]
+  a0	claude	m0	unknown	idle	mode=accept	[reply_by_turn,steer_active,wake_idle]
+  a0	claude	m0	unknown	idle	mode=accept	[reply_by_turn,steer_active,wake_idle]
+  a0	claude	m0	unknown	idle	mode=accept	[reply_by_turn,steer_active,wake_idle]
+  a0	claude	m0	unknown	idle	mode=accept	[reply_by_turn,steer_active,wake_idle]
+  a0	claude	m0	unknown	idle	mode=accept	[reply_by_turn,steer_active,wake_idle]
+  a0	claude	m0	unknown	idle	mode=accept	[reply_by_turn,steer_active,wake_idle]
+  a0	claude	m0	unknown	idle	mode=accept	[reply_by_turn,steer_active,wake_idle]
+  a0	claude	m0	unknown	idle	mode=accept	[reply_by_turn,steer_active,wake_idle]
+  a0	claude	m0	unknown	idle	mode=accept	[reply_by_turn,steer_active,wake_idle]
+  a0	claude	m0	unknown	idle	mode=accept	[reply_by_turn,steer_active,wake_idle]
+  a12	claude	m0	unknown	idle	mode=accept	[reply_by_turn,steer_active,wake_idle]
+  a12	claude	m0	unknown	idle	mode=accept	[reply_by_turn,steer_active,wake_idle]
+  a12	claude	m0	unknown	idle	mode=accept	[reply_by_turn,steer_active,wake_idle]
+  a12	claude	m0	unknown	idle	mode=accept	[reply_by_turn,steer_active,wake_idle]
+  a12	claude	m0	unknown	idle	mode=accept	[reply_by_turn,steer_active,wake_idle]
+  a12	claude	m0	unknown	idle	mode=accept	[reply_by_turn,steer_active,wake_idle]
+  a12	claude	m0	unknown	idle	mode=accept	[reply_by_turn,steer_active,wake_idle]
+  a12	claude	m0	unknown	idle	mode=accept	[reply_by_turn,steer_active,wake_idle]
+  a12	claude	m0	unknown	idle	mode=accept	[reply_by_turn,steer_active,wake_idle]
+  a12	claude	m0	unknown	idle	mode=accept	[reply_by_turn,steer_active,wake_idle]
+  a12	claude	m0	unknown	idle	mode=accept	[reply_by_turn,steer_active,wake_idle]
+  a12	claude	m0	unknown	idle	mode=accept	[reply_by_turn,steer_active,wake_idle]
+  a12	claude	m0	unknown	idle	mode=accept	[reply_by_turn,steer_active,wake_idle]
+  a12	claude	m0	unknown	idle	mode=accept	[reply_by_turn,steer_active,wake_idle]
+STATUS COUNTS:
+('/healthz', 0) 2
+('/healthz', 200) 2
+('/metrics', 200) 47
+('/readyz', 200) 1
+('/v1/attachments', 201) 1914
+('/v1/attachments', 409) 1
+('/v1/attachments/{id}', 200) 562
+('/v1/begin_dispatch', 200) 9361
+('/v1/claim', 200) 10342
+('/v1/claim', 204) 5057
+('/v1/claim', 401) 1482
+('/v1/close', 204) 354
+('/v1/heartbeat', 200) 5495
+('/v1/heartbeat', 401) 2964
+('/v1/register', 200) 501
+('/v1/register', 401) 1482
+('/v1/register', 409) 19
+('/v1/release', 200) 667
+('/v1/report', 200) 25107
+('/v1/tools/list_sessions', 200) 2414
+('/v1/tools/list_sessions', 409) 12
+('/v1/tools/message_status', 200) 20174
+('/v1/tools/message_status', 409) 39
+('/v1/tools/receive_messages', 200) 2390
+('/v1/tools/receive_messages', 409) 10
+('/v1/tools/reply_message', 200) 4003
+('/v1/tools/send_message', 200) 24278
+('/v1/tools/send_message', 400) 1482
+('/v1/tools/send_message', 409) 10
+('/v1/tools/send_message', 429) 4241
+5xx samples []

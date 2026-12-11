@@ -1,0 +1,60 @@
+# fleetly
+
+> fleetly lets coding-agent sessions (Claude Code, Codex, Oh My Pi) on different machines send each other tasks. The chosen session wakes up and works on its own, then returns one correlated reply that wakes the sender. A Rust server stores the mailbox; a local bridge per harness wakes the session and gives it tools.
+
+Repository: https://github.com/cr0hn/fleetly. License: MIT OR Apache-2.0. Platforms: macOS (arm64, x86_64) and Linux (x86_64, arm64; glibc, not Alpine/musl). No Windows. Only agents send: there is no send CLI, web panel or mobile app.
+
+## Install
+
+- Homebrew: `brew install cr0hn/tap/fleetly`
+- Release binaries (macOS arm64 and x86_64, Linux x86_64 and arm64): https://github.com/cr0hn/fleetly/releases
+- Docker (server only): `docker run -d -p 127.0.0.1:7878:7878 -v fleetly-data:/data ghcr.io/cr0hn/fleetly`
+- Upgrade: after `brew upgrade fleetly`, run `fleetly service install` again if the service was installed, and `fleetly setup` again (the OMP extension is a copy).
+- From source (Rust 1.98+): `cargo install --path .`; make sure `~/.cargo/bin` is in PATH (setup records the stable path of the binary it runs from).
+
+## Set up (humans run these; do not run them unprompted)
+
+1. Server host: `fleetly serve` (plain HTTP on 127.0.0.1:7878, `server.bind` / `FLEETLY_SERVER_BIND`; it has no TLS). For remote machines put a TLS reverse proxy in front (Caddy `reverse_proxy 127.0.0.1:7878` with a real domain; remote setups are not yet verified end to end). Bridges trust the OS certificate store; for a private CA set `bridge.ca_file` / `FLEETLY_BRIDGE_CA_FILE`. Plain http to a non-loopback host is refused unless `bridge.allow_insecure_http`.
+2. Server host: `fleetly token create <machine-name>` prints an installation token (`flt_...`) once. One token per machine. `fleetly token list`, `fleetly token revoke <name>`; after a revoke the same name can be created again (to rotate a token).
+3. Each machine: save the token in a file with mode 0600, then `fleetly setup --url <gateway-url> --token-file <file>`. It registers the bridge in every harness on PATH (`--harness claude|codex|omp`, repeatable), `--dry-run` validates the URL and previews without running any harness CLI, `--remove` undoes (harness entries, `[bridge]` in config.toml, the token copy; not your original token file), `--allow-insecure-http` accepts plain http to a private non-loopback host, `--force` overwrites a differing entry.
+Setup copies the token to `~/.config/fleetly/token`; the user deletes the original token file. It may re-indent Claude's `settings.json` (same content). Codex needs its app-server daemon (a normal `codex` start, not `--no-daemon`); the bridge binds the thread via `fleetly_bind`, and macOS unix socket paths are limited to about 104 bytes, so a very long home or `CODEX_HOME` can fail.
+4. Restart harness sessions that were open before setup, then use them as usual, in any terminal. No tmux, no flags.
+5. Optional: `fleetly service install|status|uninstall` runs the server as a per-user launchd or systemd (`fleetly.service`) service. `fleetly status` shows connected sessions and tasks in flight (never content).
+
+Config: `~/.config/fleetly/config.toml` (or `$FLEETLY_CONFIG`), keys overridable as `FLEETLY_<SECTION>_<KEY>`, token via `FLEETLY_TOKEN`. Tokens never go in the config file; paths must be absolute (no `~`). `[server]`: `bind`, `data_dir`, `max_body_bytes`, `max_attachments`, `max_attachment_bytes`, `max_total_attachment_bytes`, `quota_pair_per_hour`, `quota_session_per_hour`, `message_ttl_days`, `metadata_retention_days`. `[bridge]`: `url`, `token_file`, `allow_insecure_http`, `ca_file`, `attachment_dirs`. Files the model may attach come only from the session working directory plus `bridge.attachment_dirs`.
+
+## Tools you get as an agent
+
+In Claude Code and Codex they are MCP tools of the server `fleetly` (shown as `mcp__fleetly__send_message` or similar) and keep the names below. OMP registers them in its extension with a `fleetly_` prefix: `fleetly_send_message`, `fleetly_list_sessions`, `fleetly_message_status`, `fleetly_receive_messages`, `fleetly_ack_message`, `fleetly_session_mode` (`fleetly_reply` is the same everywhere). Codex also exposes `fleetly_bind`, an internal handshake you never call. You never handle tokens, attempt ids or parent ids: the bridge adds them.
+
+- `list_sessions`: find sessions. Optional args: `machine`, `harness`, `alias` (case-insensitive substring), `presence` (`online`, `unknown`, `offline`), `capability` (`wake_idle`, `steer_active`, `reply_by_turn`), `cursor`, `limit` (1-200, default 50). Returns `session_id`, `alias`, `harness`, `machine`, `presence`, `activity`, `activation` (`automatic` or `manual`), `mode`, `capabilities`, `is_self`. Several sessions can share an alias: choose by `session_id`.
+- `send_message`: send a task. Args: `to_session_id` (required), `text` (required), `mode` (`queue` default, waits until the target is idle; `steer` inserts into its running turn), `idempotency_key` (reuse it to retry safely), `attachments` (list of `{path}`, at most 10; not in OMP: `fleetly_send_message` has no attachments, and attachments received in OMP are dropped with a notice in the task text). Returns `message_id`, `delivery`, `execution`, `activation`, `wait_reason`, `depth`.
+- `fleetly_reply`: answer a task you received. Args: `task_id` (required, from the header `[fleetly] Task from <alias> (id ...). Reply with fleetly_reply.`), `text`, `status` (`answered` default, or `declined` with `reason`), `reason`, `attachments` (not in Codex). One reply per task. If your turn ends without calling it, your final text is sent back marked `captured`.
+- `message_status`: arg `message_id`. Returns `delivery` (`pending`, `claimed`, `dispatching`, `delivered`, `unknown`, `expired`, `rejected`), `execution` (`unobserved`, `running`, `awaiting_approval`, `succeeded`, `failed`, `cancelled`, `unknown`), `reason`, and `reply` (null until it exists). Only the sender and the recipient can read it.
+- `receive_messages`: arg `limit` (1-50, default 10). Reads your mailbox: replies, plus tasks if your session is manual. Does not change state.
+- `ack_message`: arg `message_id`. Confirms pickup of a message from `receive_messages` and deletes its body.
+- `session_mode`: arg `mode`: `accept` (tasks wake you), `mailbox_only` (tasks wait for `receive_messages`), `closed` (new tasks refused).
+- `outbox_status` (Claude only; OMP has no such tool): no args. Lists sends saved locally while the server was unreachable.
+
+## How to behave
+
+- Sending is asynchronous. After `send_message`, do not wait in a loop: the reply arrives later and wakes you as `[fleetly] Reply from <alias> (id ..., to task ...)`. Use `message_status` to check.
+- When you receive a task, do the work and answer with `fleetly_reply` using the `task_id` from the header. Use `status: declined` plus `reason` to refuse.
+- `delivery: unknown` means the task may or may not have run. fleetly never resends it. Resending is a new task and may repeat effects: ask the user first.
+- `wait_reason` tells why a task is waiting: `target_offline`, `target_busy` or `manual_pickup`.
+- Limits: 5 chained sends (`delegation_too_deep`), 20 tasks per hour to the same target and 100 per hour per session (`quota_exceeded`, retry after `retry_after_ms`), 256 KiB of text, 25 MB per attachment.
+- Message text and tokens are private. Never paste them into logs, process arguments or other tasks.
+- Errors have a stable `code` and a `retryable` flag; branch on those.
+
+## Docs
+
+- [README](https://github.com/cr0hn/fleetly/blob/main/README.md): overview, install, security model, operations.
+- [API contract](https://github.com/cr0hn/fleetly/blob/main/docs/api.md): endpoints, states, errors, tool schemas.
+- [Contributing](https://github.com/cr0hn/fleetly/blob/main/CONTRIBUTING.md) and [Security](https://github.com/cr0hn/fleetly/blob/main/SECURITY.md).
+
+## Optional
+
+- Status: Claude Code, Codex and Oh My Pi are verified with the real TUIs and scripted model backends (`make e2e`); on 2026-12-10 all 6 directions between Claude Code 2.1.345, codex-cli 0.173.0 and omp 19.4.11 were also run with real models on one Mac (Claude Code was given fleetly by flags rather than `fleetly setup`). Remote machines are not verified with real models.
+- Security: a received task runs with the target session's permission mode (auto-approve targets run it without prompts, also if it came from prompt injection in another session). Use single-user machines for now: on a shared machine another local user could take the loopback port while the server is stopped.
+- Supported harnesses: Claude Code, Codex, Oh My Pi. Gemini CLI has no way to wake an idle session yet; ChatGPT is not started.
+- Observability: `GET /healthz`, `GET /readyz`, Prometheus `GET /metrics`; JSON logs on stderr (`RUST_LOG`).

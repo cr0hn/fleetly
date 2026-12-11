@@ -1,0 +1,6 @@
+#!/bin/sh
+# Blocks the commit unless the full quality gate passes.
+# Git exports GIT_INDEX_FILE/GIT_DIR to hooks; cargo-audit and cargo-deny fetch the
+# advisory database with git and would write its objects into this repo's index.
+unset GIT_INDEX_FILE GIT_DIR GIT_WORK_TREE GIT_PREFIX GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES
+exec make check

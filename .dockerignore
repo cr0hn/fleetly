@@ -1,0 +1,11 @@
+target/
+.git/
+vault/
+docs/research/
+probes/
+assets/logo-options/
+bridges/*/node_modules/
+CLAUDE.md
+AGENTS.md
+.claude/
+.githooks/

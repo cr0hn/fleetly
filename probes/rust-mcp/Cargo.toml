@@ -1,0 +1,9 @@
+[package]
+name = "agents-gateway-mcp-probe"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dev-dependencies]
+rmcp = { version = "=3.13.0", default-features = false, features = ["client", "server"] }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "io-util"] }

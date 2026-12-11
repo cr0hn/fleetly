@@ -1,0 +1,70 @@
+[package]
+name = "fleetly"
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+description = "Let your coding agents send each other tasks: the chosen session wakes up, does the work and answers."
+rust-version = "1.98"
+repository = "https://github.com/cr0hn/fleetly"
+homepage = "https://github.com/cr0hn/fleetly"
+readme = "README.md"
+keywords = ["agents", "mcp", "mailbox", "claude-code", "codex"]
+categories = ["command-line-utilities", "development-tools"]
+# Not decided to publish on crates.io; keep false until the owner says so.
+publish = false
+exclude = [
+    "vault/",
+    "docs/research/",
+    "probes/",
+    "assets/logo-options/",
+    "CLAUDE.md",
+    "AGENTS.md",
+    ".claude/",
+    ".githooks/",
+]
+
+[dependencies]
+rusqlite = { version = "0.43", features = ["bundled"] }
+rusqlite_migration = "2.9"
+sha2 = "0.11"
+uuid = { version = "1", features = ["v7"] }
+thiserror = "2"
+tokio = { version = "1.54.1", features = ["full"] }
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = { version = "1.0.157", features = ["preserve_order"] }
+rmcp = { version = "3.13.0", features = ["server", "macros", "transport-io"] }
+reqwest = { version = "0.13.5", default-features = false, features = ["json", "rustls"] }
+clap = { version = "4.6.10", features = ["derive"] }
+schemars = "1.2.3"
+anyhow = "1.0.105"
+gethostname = "1.1.0"
+tokio-tungstenite = "0.30.0"
+futures-util = "0.3.34"
+hmac = "0.13.0"
+getrandom = "0.4.4"
+toml_edit = "0.25.21"
+toml = "1.2.3"
+include_dir = "0.7.4"
+which = "8.0.7"
+rpassword = "7.5.5"
+plist = "1.10.5"
+time = { version = "0.3.55", features = ["formatting"] }
+axum = "0.8.9"
+tower = { version = "0.5", features = ["limit", "util"] }
+tokio-util = { version = "0.7.20", features = ["io"] }
+tracing = "0.1.44"
+tracing-subscriber = { version = "0.3.23", features = ["json", "env-filter"] }
+metrics = "0.25.1"
+metrics-exporter-prometheus = { version = "0.19.0", default-features = false }
+rustix = { version = "1.1.6", features = ["process"] }
+serde_norway = "0.9.42"
+libc = "0.2.191"
+
+[dev-dependencies]
+gethostname = "1.1.0"
+libc = "0.2.191"
+proptest = "1.12.0"
+rcgen = "0.14.12"
+rustls = "0.23.48"
+tempfile = "3"
+tokio-rustls = "0.26.6"

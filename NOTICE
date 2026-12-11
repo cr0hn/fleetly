@@ -1,0 +1,16 @@
+fleetly
+Copyright (c) 2026 Daniel Alfocea (cr0hn). Licensed under MIT OR Apache-2.0 (see LICENSE-MIT and LICENSE-APACHE).
+
+Third-party attribution
+
+No source code from other projects is copied into this repository.
+
+Dependencies
+- fleetly links open source Rust crates (SQLite through rusqlite, tokio, axum, clap, rmcp and others)
+  under their own licenses. The full list is in Cargo.lock; `cargo deny check` (see deny.toml)
+  enforces the allowed licenses.
+
+Interfaces
+- fleetly talks to Claude Code, Codex and Oh My Pi (OMP) through their public or observed
+  interfaces (MCP, the Codex app-server JSON-RPC, the OMP extension API). Those products and their
+  names belong to their owners; fleetly is not affiliated with or endorsed by them.

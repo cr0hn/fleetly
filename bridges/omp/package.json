@@ -1,0 +1,14 @@
+{
+  "name": "fleetly-omp-bridge",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "bun test test/unit",
+    "typecheck": "tsc --noEmit",
+    "test:integration": "bun test test/integration --timeout 120000"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.5",
+    "typescript": "^7.0.2"
+  }
+}
